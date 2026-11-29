@@ -96,14 +96,48 @@ Para visualizar el juego publicado en GitHub Pages:
 
 ---
 
+## 🌟 El Alma del Juego (Narrativa y Propósito)
+
+* **Logline (El Hook):** *"Cuando la línea del tiempo se fractura sobre la Mitad del Mundo, ocho próceres, guerreros ancestrales y pioneros ecuatorianos despiertan en un torneo arcade de 16 bits para defender la memoria del Ecuador a golpe de historia, geografía y poderes épicos."*
+* **Resonancia Ludonarrativa:** La mecánica de selección sobre el mapa interactivo del Ecuador obliga a asociar cada personaje con su provincia, región natural y volcanes cercanos; mientras que en combate, cada poder especial (*Corte Montonero*, *Ira del Sol Inti*, *Centella Cívica*, *Fuerza Telúrica*) y cada frase célebre de victoria refuerzan el legado histórico y cívico mediante el juego activo.
+
+---
+
+## ⚖️ Marco Legal y Muro de Honor
+
+* **Clasificación Creativa (ESRB / PEGI):** **E10+ / PEGI 7** — *Apto para cualquier humano con pulso y amor por la historia.* Combate arcade estilizado en 16 bits libre de sangre, con chispas de plasma ilustrado y proyecciones metafóricas de libertad.
+* **Muro de Honor:**
+  * **Motor:** Phaser 3.80.1 (Licencia MIT).
+  * **Audio:** Banda sonora y efectos sintetizados propios mediante Web Audio API (CC BY 4.0).
+  * **Arte 16-bits:** Spritesheets, retratos y rostros de derrota creados para el proyecto (CC BY-NC 4.0).
+  * **Escenarios:** Fotografías de la Plaza Grande e Ingapirca (CC0 / uso educativo).
+
+---
+
+## 🤖 Hogar Indie y CI/CD Automático (Itch.io + Butler)
+
+El proyecto está preparado para desplegarse automáticamente en **Itch.io** (canal `html5`) mediante `.github/workflows/itch-deploy.yml` usando `josephbmanley/butler-publish-itchio-action`:
+1. Crea tu cuenta gratuita y tu página de juego HTML5 en [Itch.io](https://itch.io/).
+2. Genera una **API Key** en *Account Settings -> API keys* en Itch.io.
+3. En tu repositorio de GitHub ve a **Settings -> Secrets and variables -> Actions**:
+   * En **Secrets**, crea `BUTLER_CREDENTIALS` con tu API Key de Itch.io.
+   * En **Variables**, crea `ITCH_USER` (tu usuario de itch.io) e `ITCH_GAME` (el slug de la URL de tu juego).
+4. En cada `push` a `main`, GitHub Actions publicará la carpeta `street-fighter2/` automáticamente en Itch.io.
+
+---
+
 ## 📁 Estructura del Proyecto
 
 ```text
 gregory-zambrano-jueg-gr1/
-├── index.html                   # Redirección automática para GitHub Pages
-├── README.md                    # Documentación y controles
+├── .github/workflows/
+│   ├── pages.yml                # Despliegue automático a GitHub Pages
+│   └── itch-deploy.yml          # Despliegue automático a Itch.io con Butler
+├── .nojekyll
+├── index.html                   # Landing Page Arcade 16-bits (Escaparate Digital)
+├── README.md                    # Documentación, narrativa, legal y controles
 └── street-fighter2/
-    ├── index.html               # Vista principal del juego
+    ├── index.html               # Vista principal del juego (Canvas Phaser)
     ├── game.js                  # Lógica completa de Phaser 3 (SelectScene + FightScene)
     └── assets/
         ├── stages/              # Fondos de combate (Plaza Grande, Ruinas de Ingapirca)

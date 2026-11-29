@@ -3,50 +3,754 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="refresh" content="0; url=street-fighter2/" />
-  <title>Street Fighter II: Ecuador Edition</title>
-  <script>
-    const pathname = window.location.pathname;
-    const base = pathname.endsWith('/') ? pathname : pathname + '/';
-    window.location.replace(base + 'street-fighter2/');
-  </script>
+  <title>Street Fighter II: Ecuador Edition — Arcade Histórico 16-Bits</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg-deep: #050816;
+      --bg-panel: #0b1229;
+      --bg-card: #111b3a;
+      --gold: #fbbf24;
+      --gold-glow: rgba(251, 191, 36, 0.45);
+      --blue-ec: #38bdf8;
+      --red-ec: #ef4444;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-retro: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
-      background-color: #0b0f19;
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: 'Rajdhani', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.12), transparent 40%),
+        radial-gradient(circle at 80% 25%, rgba(239, 68, 68, 0.12), transparent 40%),
+        linear-gradient(180deg, #050816 0%, #090f26 50%, #050816 100%);
+    }
+
+    /* Efecto sutil de líneas CRT Arcade */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.16) 0px,
+        rgba(0, 0, 0, 0.16) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      z-index: 999;
+    }
+
+    .pixel-font {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    /* Barra superior tricolor */
+    .tricolor-bar {
+      height: 6px;
+      width: 100%;
+      background: linear-gradient(90deg, #fbbf24 0%, #fbbf24 50%, #2563eb 50%, #2563eb 75%, #dc2626 75%, #dc2626 100%);
+      box-shadow: 0 2px 12px rgba(251, 191, 36, 0.4);
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .nav-brand {
+      font-size: 0.85rem;
+      color: var(--gold);
+      letter-spacing: 1px;
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--gold);
+    }
+
+    /* Hero / Marquee del Arcade */
+    .hero {
+      max-width: 1100px;
+      margin: 24px auto 48px;
+      padding: 48px 28px;
+      text-align: center;
+      background: linear-gradient(145deg, rgba(17, 27, 58, 0.92), rgba(11, 18, 41, 0.95));
+      border: 3px solid var(--gold);
+      border-radius: 14px;
+      box-shadow:
+        0 0 40px rgba(251, 191, 36, 0.18),
+        inset 0 0 30px rgba(56, 189, 248, 0.12);
+      position: relative;
+    }
+
+    .insert-coin {
+      display: inline-block;
+      font-size: 0.75rem;
+      color: var(--blue-ec);
+      letter-spacing: 2px;
+      margin-bottom: 18px;
+      animation: blink 1.2s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.25; }
+    }
+
+    .hero h1 {
+      font-size: clamp(1.5rem, 4vw, 2.7rem);
+      color: var(--gold);
+      text-shadow: 4px 4px 0 #b91c1c, 0 0 24px var(--gold-glow);
+      line-height: 1.35;
+      margin-bottom: 12px;
+    }
+
+    .hero .subtitle {
+      font-size: clamp(1rem, 2.2vw, 1.4rem);
+      color: var(--blue-ec);
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .logline-box {
+      max-width: 820px;
+      margin: 0 auto 34px;
+      padding: 20px 24px;
+      background: rgba(5, 8, 22, 0.78);
+      border-left: 4px solid var(--gold);
+      border-right: 4px solid var(--red-ec);
+      border-radius: 8px;
+      font-size: 1.2rem;
+      color: #e2e8f0;
+    }
+
+    .logline-box strong {
+      color: var(--gold);
+    }
+
+    .cta-group {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .btn-play {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 22px 42px;
+      font-size: clamp(1rem, 2.5vw, 1.35rem);
+      color: #050816;
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      border: 4px solid #ffffff;
+      border-radius: 10px;
+      text-decoration: none;
+      box-shadow: 0 8px 0 #b45309, 0 0 32px rgba(251, 191, 36, 0.65);
+      transition: transform 0.12s, box-shadow 0.12s, filter 0.2s;
+      cursor: pointer;
+    }
+
+    .btn-play:hover {
+      transform: translateY(-3px);
+      filter: brightness(1.08);
+      box-shadow: 0 11px 0 #b45309, 0 0 46px rgba(251, 191, 36, 0.85);
+    }
+
+    .btn-play:active {
+      transform: translateY(4px);
+      box-shadow: 0 4px 0 #b45309;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 26px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: rgba(30, 41, 59, 0.85);
+      border: 2px solid var(--blue-ec);
+      border-radius: 8px;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(56, 189, 248, 0.2);
+      transform: translateY(-2px);
+    }
+
+    /* Secciones generales */
+    .section {
+      max-width: 1140px;
+      margin: 0 auto 60px;
+      padding: 0 24px;
+    }
+
+    .section-title {
+      font-size: clamp(1rem, 2.5vw, 1.45rem);
+      color: var(--gold);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-shadow: 2px 2px 0 #1e293b;
+    }
+
+    .section-title::after {
+      content: "";
+      flex: 1;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+    }
+
+    /* Resonancia Ludonarrativa */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 2px solid var(--border-retro);
+      border-radius: 12px;
+      padding: 26px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel h3 {
+      color: var(--blue-ec);
+      font-size: 1.35rem;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .panel p {
+      color: #cbd5e1;
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+    }
+
+    .feature-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .feature-list li {
+      background: rgba(15, 23, 42, 0.75);
+      border-left: 3px solid var(--gold);
+      padding: 10px 14px;
+      border-radius: 4px;
+      font-size: 1.05rem;
+    }
+
+    /* Galería de los 8 Combatientes */
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 20px;
+    }
+
+    .fighter-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-retro);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
       display: flex;
       flex-direction: column;
-      align-items: center;
+    }
+
+    .fighter-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--gold);
+      box-shadow: 0 10px 26px rgba(251, 191, 36, 0.25);
+    }
+
+    .fighter-portrait {
+      background: radial-gradient(circle, #1e3a8a 0%, #090f26 100%);
+      padding: 14px;
+      display: flex;
       justify-content: center;
-      min-height: 100vh;
-      margin: 0;
+      align-items: center;
+      border-bottom: 2px solid var(--border-retro);
+    }
+
+    .fighter-portrait img {
+      width: 140px;
+      height: 140px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 2px solid var(--gold);
+      image-rendering: pixelated;
+    }
+
+    .fighter-info {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .fighter-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .fighter-origin {
+      font-size: 0.95rem;
+      color: var(--blue-ec);
+      font-weight: 700;
+    }
+
+    .fighter-power {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-retro);
+      font-size: 0.98rem;
+      color: #e2e8f0;
+    }
+
+    /* Controles rápidos */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .kbd {
+      display: inline-block;
+      background: #0f172a;
+      border: 1px solid #64748b;
+      border-bottom: 3px solid #475569;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-family: monospace;
+      font-weight: bold;
+      color: var(--gold);
+      font-size: 0.95rem;
+    }
+
+    /* Sección Legal y Muro de Honor */
+    .esrb-badge {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: #090d1c;
+      border: 2px solid #f8fafc;
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .esrb-box {
+      min-width: 78px;
+      height: 98px;
+      background: #ffffff;
+      color: #000000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px;
+      font-weight: 900;
+      border: 3px solid #000;
       text-align: center;
     }
-    h1 {
-      color: #fbbf24;
-      letter-spacing: 2px;
-      font-size: 1.8rem;
+
+    .esrb-box .rating-letter {
+      font-size: 2rem;
+      line-height: 1;
     }
-    a {
-      color: #0b0f19;
-      background-color: #fbbf24;
-      font-weight: bold;
-      text-decoration: none;
-      padding: 12px 24px;
-      border-radius: 6px;
-      margin-top: 18px;
+
+    .esrb-box .rating-sub {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .credits-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    .credits-table th,
+    .credits-table td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-retro);
+      font-size: 1rem;
+    }
+
+    .credits-table th {
+      color: var(--gold);
+      text-transform: uppercase;
+      font-size: 0.9rem;
+    }
+
+    .badge-cc {
       display: inline-block;
-      transition: background 0.2s;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--blue-ec);
+      border: 1px solid var(--blue-ec);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      font-weight: 700;
     }
-    a:hover {
-      background-color: #f59e0b;
+
+    footer {
+      text-align: center;
+      padding: 36px 24px 48px;
+      border-top: 2px solid var(--border-retro);
+      color: var(--text-muted);
+      font-size: 1rem;
+      background: rgba(5, 8, 22, 0.9);
+    }
+
+    footer a {
+      color: var(--gold);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        padding: 32px 16px;
+      }
+      .btn-play {
+        width: 100%;
+        justify-content: center;
+        padding: 18px 20px;
+      }
+      .esrb-badge {
+        flex-direction: column;
+        text-align: center;
+      }
     }
   </style>
 </head>
 <body>
-  <h1>★ STREET FIGHTER II: ECUADOR EDITION ★</h1>
-  <p>Cargando Street Fighter II...</p>
-  <a href="street-fighter2/">Haz clic aquí para ingresar al combate</a>
+  <div class="tricolor-bar"></div>
+
+  <nav>
+    <a href="#top" class="nav-brand pixel-font">SF2: ECUADOR</a>
+    <div class="nav-links">
+      <a href="#alma">El Alma</a>
+      <a href="#roster">Luchadores</a>
+      <a href="#controles">Controles</a>
+      <a href="#legal">Legal y Honor</a>
+      <a href="street-fighter2/">Jugar</a>
+    </div>
+  </nav>
+
+  <!-- HERO / ESCAPARATE PRINCIPAL -->
+  <header id="top" class="hero">
+    <div class="insert-coin pixel-font">★ INSERT COIN • 1P OR 2P READY ★</div>
+    <h1 class="pixel-font">STREET FIGHTER II<br />ECUADOR EDITION</h1>
+    <p class="subtitle">Edición Histórica 16-Bits • Phaser 3 + Web Audio</p>
+
+    <div class="logline-box">
+      <strong>EL HOOK:</strong> "Cuando la línea del tiempo se fractura sobre la Mitad del Mundo, ocho próceres, guerreros ancestrales y pioneros ecuatorianos despiertan en un torneo arcade de 16 bits para defender la memoria del Ecuador a golpe de historia, geografía y poderes épicos."
+    </div>
+
+    <div class="cta-group">
+      <a href="street-fighter2/" class="btn-play pixel-font">
+        ▶ JUGAR AHORA
+      </a>
+      <a href="https://github.com/2026B-sof-jueg-gr1/gregory-zambrano-jueg-gr1" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+        📁 Ver Repositorio GitHub
+      </a>
+    </div>
+  </header>
+
+  <!-- MISIÓN 1: EL ALMA DEL JUEGO -->
+  <section id="alma" class="section">
+    <h2 class="section-title pixel-font">🌟 EL ALMA DEL JUEGO</h2>
+    <div class="grid-2">
+      <div class="panel">
+        <h3>Resonancia Ludonarrativa</h3>
+        <p>
+          ¿Por qué un juego de pelea enseña historia mejor que un cuestionario? Porque cada mecánica de combate está conectada directamente con la identidad del personaje y el territorio nacional:
+        </p>
+        <p>
+          Antes de combatir, los jugadores navegan un <strong>mapa interactivo del Ecuador</strong> (Costa, Sierra, Amazonía y Galápagos) con volcanes en relieve y balizas que vinculan a cada figura histórica con su provincia natal.
+        </p>
+        <p>
+          En la arena, cada ataque especial materializa su legado —como la <em>Ira del Sol (Inti)</em> de Atahualpa o la <em>Centella Cívica</em> de Matilde Hidalgo— y culmina con su frase histórica célebre en la pantalla de victoria.
+        </p>
+      </div>
+
+      <div class="panel">
+        <h3>Características Principales</h3>
+        <ul class="feature-list">
+          <li>🗺️ <strong>Mapa Táctico del Ecuador:</strong> Regiones naturales, volcanes (Cotopaxi, Chimborazo, Pichincha) y banderas animadas.</li>
+          <li>🥊 <strong>8 Personajes Jugables:</strong> Spritesheets originales estilo Capcom 16-bits con animaciones de reposo, salto, ataque y victoria/derrota.</li>
+          <li>⚡ <strong>8 Poderes Especiales Únicos:</strong> Proyectiles balísticos personalizados con partículas y retroceso cinético.</li>
+          <li>🎵 <strong>Banda Sonora Sintetizada SF2:</strong> Temas clásicos de selección y combate (<em>Guile's Theme</em>) generados en vivo con Web Audio API.</li>
+          <li>🏛️ <strong>Escenarios Emblemáticos:</strong> Plaza Grande de Quito y Ruinas de Ingapirca.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALERÍA DE LUCHADORES -->
+  <section id="roster" class="section">
+    <h2 class="section-title pixel-font">🥊 LOS 8 CONTENDIENTES</h2>
+    <div class="roster-grid">
+      <article class="fighter-card">
+        <div class="fighter-portrait">
+          <img src="street-fighter2/assets/portraits/portrait_alfaro.png" alt="Eloy Alfaro" loading="lazy" />
+        </div>
+        <div class="fighter-info">
+          <div class="fighter-name">Eloy Alfaro</div>
+          <div class="fighter-origin">Montecristi, Manabí (Costa)</div>
+          <div class="fighter-power">⚡ <strong>Corte Montonero:</strong> Tajo creciente de machete eólico.</div>
+        </div>
+      </article>
+
+      <article class="fighter-card">
+        <div class="fighter-portrait">
+          <img src="street-fighter2/assets/portraits/portrait_saenz.png" alt="Manuela Sáenz" loading="lazy" />
+        </div>
+        <div class="fighter-info">
+          <div class="fighter-name">Manuela Sáenz</div>
+          <div class="fighter-origin">Quito, Pichincha (Sierra)</div>
+          <div class="fighter-power">⚡ <strong>Fuego Insurgente:</strong> Esfera ígnea de cañón libertario.</div>
+        </div>
+      </article>
+
+      <article class="fighter-card">
+        <div class="fighter-portrait">
+          <img src="street-fighter2/assets/portraits/portrait_ruminahui.png" alt="Rumiñahui" loading="lazy" />
+        </div>
+        <div class="fighter-info">
+          <div class="fighter-name">Rumiñahui</div>
+          <div class="fighter-origin">Píllaro, Tungurahua (Sierra)</div>
+          <div class="fighter-power">⚡ <strong>Furia del Cotopaxi:</strong> Roca volcánica de magma rodante.</div>
+        </div>
+      </article>
+
+      <article class="fighter-card">
+        <div class="fighter-portrait">
+          <img src="street-fighter2/assets/portraits/portrait_espejo.png" alt="Eugenio Espejo" loading="lazy" />
+        </div>
+        <div class="fighter-info">
+          <div class="fighter-name">Eugenio Espejo</div>
+          <div class="fighter-origin">Quito, Pichincha (Sierra)</div>
+          <div class="fighter-power">⚡ <strong>Rayo Ilustrado:</strong> Chispa de plasma bioeléctrico.</div>
+        </div>
+      </article>
+
+      <article class="fighter-card">
+        <div class="fighter-portrait">
+          <img src="street-fighter2/assets/portraits/portrait_atahualpa.png" alt="Atahualpa" loading="lazy" />
+        </div>
+        <div class="fighter-info">
+          <div class="fighter-name">Atahualpa</div>
+          <div class="fighter-origin">Caranqui, Imbabura (Sierra)</div>
+          <div class="fighter-power">⚡ <strong>Ira del Sol (Inti):</strong> Disco solar sagrado de 8 rayos.</div>
+        </div>
+      </article>
+
+      <article class="fighter-card">
+        <div class="fighter-portrait">
+          <img src="street-fighter2/assets/portraits/portrait_amaguana.png" alt="Tránsito Amaguaña" loading="lazy" />
+        </div>
+        <div class="fighter-info">
+          <div class="fighter-name">Tránsito Amaguaña</div>
+          <div class="fighter-origin">Cayambe, Pichincha (Sierra)</div>
+          <div class="fighter-power">⚡ <strong>Fuerza Telúrica:</strong> Onda sísmica andina.</div>
+        </div>
+      </article>
+
+      <article class="fighter-card">
+        <div class="fighter-portrait">
+          <img src="street-fighter2/assets/portraits/portrait_calderon.png" alt="Abdón Calderón" loading="lazy" />
+        </div>
+        <div class="fighter-info">
+          <div class="fighter-name">Abdón Calderón</div>
+          <div class="fighter-origin">Cuenca, Azuay (Sierra)</div>
+          <div class="fighter-power">⚡ <strong>Carga del Pichincha:</strong> Estocada celeste de sable.</div>
+        </div>
+      </article>
+
+      <article class="fighter-card">
+        <div class="fighter-portrait">
+          <img src="street-fighter2/assets/portraits/portrait_matilde.png" alt="Matilde Hidalgo" loading="lazy" />
+        </div>
+        <div class="fighter-info">
+          <div class="fighter-name">Matilde Hidalgo</div>
+          <div class="fighter-origin">Loja, Loja (Sierra)</div>
+          <div class="fighter-power">⚡ <strong>Centella Cívica:</strong> Estrella de justicia y razón.</div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- CONTROLES -->
+  <section id="controles" class="section">
+    <h2 class="section-title pixel-font">🕹️ CONTROLES DE CABINA</h2>
+    <div class="controls-grid">
+      <div class="panel">
+        <h3 style="color: #38bdf8;">Jugador 1 (P1)</h3>
+        <p><span class="kbd">A</span> / <span class="kbd">D</span> — Moverse izquierda / derecha</p>
+        <p><span class="kbd">W</span> — Saltar (y subir fila en selección)</p>
+        <p><span class="kbd">Espacio</span> o <span class="kbd">F</span> — Golpe cuerpo a cuerpo / Confirmar</p>
+        <p><span class="kbd">J</span> — <strong>⚡ Poder Especial</strong></p>
+      </div>
+
+      <div class="panel">
+        <h3 style="color: #f87171;">Jugador 2 (P2)</h3>
+        <p><span class="kbd">←</span> / <span class="kbd">→</span> — Moverse izquierda / derecha</p>
+        <p><span class="kbd">↑</span> — Saltar (y subir fila en selección)</p>
+        <p><span class="kbd">Enter</span> o <span class="kbd">L</span> — Golpe cuerpo a cuerpo / Confirmar</p>
+        <p><span class="kbd">P</span> — <strong>⚡ Poder Especial</strong></p>
+      </div>
+
+      <div class="panel">
+        <h3 style="color: #fbbf24;">Sistema Arcade</h3>
+        <p><span class="kbd">M</span> — Activar / Silenciar Banda Sonora (BGM)</p>
+        <p><span class="kbd">R</span> — Revancha inmediata al finalizar el combate</p>
+        <p><span class="kbd">ESC</span> — Volver a la pantalla de selección</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MISIÓN 2: LEGAL Y MURO DE HONOR -->
+  <section id="legal" class="section">
+    <h2 class="section-title pixel-font">⚖️ REGLAS DEL MUNDO REAL Y MURO DE HONOR</h2>
+    <div class="grid-2">
+      <div class="panel">
+        <h3>Clasificación Creativa</h3>
+        <div class="esrb-badge">
+          <div class="esrb-box">
+            <span class="rating-sub">ESRB / PEGI</span>
+            <span class="rating-letter">E10+</span>
+            <span class="rating-sub">PEGI 7</span>
+          </div>
+          <div>
+            <p style="margin-bottom: 6px;">
+              <strong>Apto para cualquier humano con pulso y amor por la historia.</strong>
+            </p>
+            <p style="margin-bottom: 0; font-size: 1rem; color: #94a3b8;">
+              Contiene combate arcade estilizado en 16 bits libre de sangre, chispas de plasma ilustrado, dosis altas de orgullo patrio ecuatoriano y proyecciones metafóricas de libertad.
+            </p>
+          </div>
+        </div>
+        <p style="font-size: 0.98rem; color: #94a3b8;">
+          Proyecto académico sin fines de lucro desarrollado para la asignatura <em>Juegos Interactivos</em> (EPN). Homenaje educativo a la franquicia <em>Street Fighter II</em> y a los personajes históricos del Ecuador.
+        </p>
+      </div>
+
+      <div class="panel">
+        <h3>Muro de Honor (Créditos y Licencias)</h3>
+        <table class="credits-table">
+          <thead>
+            <tr>
+              <th>Recurso / Tecnología</th>
+              <th>Autoría / Fuente</th>
+              <th>Licencia</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Motor del Juego (Phaser 3.80.1)</td>
+              <td>Photon Storm / Phaser</td>
+              <td><span class="badge-cc">MIT</span></td>
+            </tr>
+            <tr>
+              <td>Banda Sonora y SFX Retro</td>
+              <td>Síntesis propia (Web Audio API)</td>
+              <td><span class="badge-cc">CC BY 4.0</span></td>
+            </tr>
+            <tr>
+              <td>Spritesheets y Retratos 16-Bits</td>
+              <td>Arte original del proyecto</td>
+              <td><span class="badge-cc">CC BY-NC 4.0</span></td>
+            </tr>
+            <tr>
+              <td>Fotografías de Escenarios</td>
+              <td>Plaza Grande &amp; Ingapirca (Dominio público / uso educativo)</td>
+              <td><span class="badge-cc">CC0 / Educativo</span></td>
+            </tr>
+            <tr>
+              <td>Tipografía Arcade</td>
+              <td>Google Fonts (<em>Press Start 2P</em> &amp; <em>Rajdhani</em>)</td>
+              <td><span class="badge-cc">OFL 1.1</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>
+      Desarrollado por <strong>Gregory Jhair Zambrano Paucar</strong> • Escuela Politécnica Nacional (EPN) — Juegos Interactivos GR1
+    </p>
+    <p style="margin-top: 8px;">
+      <a href="street-fighter2/">Entrar al Juego</a> •
+      <a href="https://github.com/2026B-sof-jueg-gr1/gregory-zambrano-jueg-gr1" target="_blank" rel="noopener noreferrer">Código Fuente en GitHub</a>
+    </p>
+  </footer>
 </body>
 </html>

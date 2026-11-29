@@ -1,0 +1,32 @@
+name: Deploy to Itch.io (Butler CI/CD)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  publish-itchio:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Verificar credenciales de Itch.io
+        if: ${{ secrets.BUTLER_CREDENTIALS == '' }}
+        run: |
+          echo "⚠️ BUTLER_CREDENTIALS no está configurado en GitHub Secrets."
+          echo "Agrega tu API Key de itch.io en Settings -> Secrets and variables -> Actions -> BUTLER_CREDENTIALS."
+          echo "Opcionalmente define las Variables ITCH_USER e ITCH_GAME."
+
+      - name: Publicar juego HTML5 en Itch.io con Butler
+        if: ${{ secrets.BUTLER_CREDENTIALS != '' }}
+        uses: josephbmanley/butler-publish-itchio-action@master
+        env:
+          BUTLER_CREDENTIALS: ${{ secrets.BUTLER_CREDENTIALS }}
+          ITCH_USER: ${{ vars.ITCH_USER || 'gregory-zambrano' }}
+          ITCH_GAME: ${{ vars.ITCH_GAME || 'street-fighter-2-ecuador-edition' }}
+          CHANNEL: html5
+          PACKAGE: street-fighter2
+          VERSION: ${{ github.run_number }}
