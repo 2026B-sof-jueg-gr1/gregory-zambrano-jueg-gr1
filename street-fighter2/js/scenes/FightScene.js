@@ -42,10 +42,11 @@ class FightScene extends Phaser.Scene {
       return Math.abs(j1.y - j2.y) < 55;
     });
 
-    this.physics.add.overlap(this.projectiles, this.jugador2, (proj, def) => {
+    // Sprite primero y grupo después: así Phaser entrega el callback como (sprite, proyectil)
+    this.physics.add.overlap(this.jugador2, this.projectiles, (def, proj) => {
       if (proj.owner === 1) this.impactarProyectil(proj, def, 2);
     });
-    this.physics.add.overlap(this.projectiles, this.jugador1, (proj, def) => {
+    this.physics.add.overlap(this.jugador1, this.projectiles, (def, proj) => {
       if (proj.owner === 2) this.impactarProyectil(proj, def, 1);
     });
 
@@ -407,6 +408,9 @@ class FightScene extends Phaser.Scene {
     const dir = ctx.atacante.flipX ? -1 : 1;
     const proj = this.add.circle(ctx.atacante.x + dir * 55, ctx.atacante.y - 10, 22, ctx.data.projectileColor, 0);
     this.physics.add.existing(proj);
+    // Agregar al grupo ANTES de configurar el cuerpo: el PhysicsGroup aplica sus valores
+    // por defecto (velocidad 0 y gravedad activa) al añadir un hijo.
+    this.projectiles.add(proj);
     proj.body.setAllowGravity(false);
     proj.body.setVelocityX(dir * ctx.data.projectileSpeed);
     proj.owner = id;
@@ -417,20 +421,20 @@ class FightScene extends Phaser.Scene {
 
     const updateEvent = this.time.addEvent({
       delay: 16,
-      repeat: 90,
+      loop: true,
       callback: () => {
-        if (proj && proj.body && proj.active) {
+        const enPantalla = proj.active && proj.x > -60 && proj.x < 860;
+        if (proj.body && enPantalla) {
           renderProjectileVisual(gfx, ctx.data, proj.x, proj.y, dir);
           const trail = this.add.circle(proj.x - dir * 12, proj.y, 12, ctx.data.projectileColor, 0.4);
           this.tweens.add({ targets: trail, scale: 0.1, alpha: 0, duration: 160, onComplete: () => trail.destroy() });
         } else {
+          if (proj.active) proj.destroy();
           gfx.destroy();
           updateEvent.remove();
         }
       }
     });
-
-    this.projectiles.add(proj);
   }
 
   impactarProyectil(proyectil, defensor, defenderId) {
