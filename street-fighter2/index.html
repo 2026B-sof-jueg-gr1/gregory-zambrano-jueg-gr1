@@ -67,16 +67,137 @@
     }
 
     #game-container {
+      position: relative;
+      width: 800px;
+      height: 600px;
       border: 3px solid #334155;
       border-radius: 10px;
       box-shadow: 0 12px 35px rgba(0, 0, 0, 0.8);
       overflow: hidden;
-      background: #000;
+      background: #050816;
       line-height: 0;
     }
 
     canvas {
       display: block;
+    }
+
+    /* Splash Screen y Skeletons de carga inicial */
+    #splash-skeleton {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: linear-gradient(180deg, #000d2b 0%, #001d5c 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 28px;
+      line-height: 1.4;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #splash-skeleton.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .skel-shimmer {
+      background: linear-gradient(90deg, #0f172a 25%, #1e3a8a 50%, #0f172a 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.3s infinite linear;
+      border: 2px solid #334155;
+      border-radius: 8px;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .splash-header {
+      text-align: center;
+    }
+
+    .splash-title {
+      font-family: Impact, system-ui, sans-serif;
+      font-size: 2rem;
+      letter-spacing: 3px;
+      color: #fbbf24;
+      text-shadow: 0 3px 0 #b91c1c;
+    }
+
+    .splash-sub {
+      font-size: 0.85rem;
+      color: #38bdf8;
+      font-weight: bold;
+      letter-spacing: 1.5px;
+      margin-top: 4px;
+    }
+
+    .skel-middle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .skel-portrait {
+      width: 180px;
+      height: 185px;
+    }
+
+    .skel-map {
+      flex: 1;
+      height: 175px;
+    }
+
+    .skel-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 68px);
+      gap: 10px;
+    }
+
+    .skel-cell {
+      width: 68px;
+      height: 68px;
+    }
+
+    .splash-loader-wrap {
+      width: 420px;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .splash-bar-bg {
+      width: 100%;
+      height: 14px;
+      background: #0f172a;
+      border: 2px solid #fbbf24;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .splash-bar-fill {
+      width: 25%;
+      height: 100%;
+      background: linear-gradient(90deg, #fbbf24, #38bdf8, #ef4444);
+      transition: width 0.2s ease;
+      animation: pulse-bar 1.2s infinite ease-in-out;
+    }
+
+    @keyframes pulse-bar {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.3); }
+    }
+
+    .splash-status {
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      letter-spacing: 1px;
     }
   </style>
   <!-- Importación de Phaser 3 vía CDN -->
@@ -103,8 +224,52 @@
     </div>
   </header>
 
-  <!-- Contenedor del lienzo de 800x600 -->
-  <div id="game-container"></div>
+  <!-- Contenedor del lienzo de 800x600 con Splash Screen y Skeletons de carga -->
+  <div id="game-container">
+    <div id="splash-skeleton" aria-live="polite">
+      <div class="splash-header">
+        <div class="splash-title">STREET FIGHTER II: ECUADOR EDITION</div>
+        <div class="splash-sub">EL GRAN APAGÓN • CARGANDO HISTORIA Y COMBATIENTES...</div>
+      </div>
+
+      <div class="skel-middle">
+        <div class="skel-shimmer skel-portrait"></div>
+        <div class="skel-shimmer skel-map"></div>
+        <div class="skel-shimmer skel-portrait"></div>
+      </div>
+
+      <div class="skel-grid">
+        <div class="skel-shimmer skel-cell"></div>
+        <div class="skel-shimmer skel-cell"></div>
+        <div class="skel-shimmer skel-cell"></div>
+        <div class="skel-shimmer skel-cell"></div>
+        <div class="skel-shimmer skel-cell"></div>
+        <div class="skel-shimmer skel-cell"></div>
+        <div class="skel-shimmer skel-cell"></div>
+        <div class="skel-shimmer skel-cell"></div>
+      </div>
+
+      <div class="splash-loader-wrap">
+        <div class="splash-bar-bg">
+          <div id="splash-bar-fill" class="splash-bar-fill"></div>
+        </div>
+        <div id="splash-status" class="splash-status">Inicializando motor Phaser 3 y audio 16-bits...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.updateGameSplash = function (progress, label) {
+      const bar = document.getElementById('splash-bar-fill');
+      const status = document.getElementById('splash-status');
+      if (bar) bar.style.width = Math.max(15, Math.min(100, Math.round(progress * 100))) + '%';
+      if (status && label) status.textContent = label;
+    };
+    window.hideGameSplash = function () {
+      const splash = document.getElementById('splash-skeleton');
+      if (splash) splash.classList.add('hidden');
+    };
+  </script>
 
   <!-- Lógica estática del juego -->
   <script src="game.js"></script>

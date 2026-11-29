@@ -1,0 +1,66 @@
+name: Deploy Ecuador SF2 (GitHub Pages + Itch.io)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'pages'
+  cancel-in-progress: false
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # JOB 1: Despliegue automático de la Landing Page y Juego a GitHub Pages
+  # ---------------------------------------------------------------------------
+  deploy-pages:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Subir artefacto del sitio
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Desplegar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  # ---------------------------------------------------------------------------
+  # JOB 2: Publicación automática en Itch.io mediante Butler
+  # ---------------------------------------------------------------------------
+  deploy-itchio:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Verificar API Key de Itch.io
+        if: ${{ secrets.BUTLER_CREDENTIALS == '' }}
+        run: |
+          echo "⚠️ Falta el Secret BUTLER_CREDENTIALS en GitHub (Settings -> Secrets -> Actions)."
+
+      - name: Publicar versión HTML5 en Itch.io
+        if: ${{ secrets.BUTLER_CREDENTIALS != '' }}
+        uses: josephbmanley/butler-publish-itchio-action@master
+        env:
+          BUTLER_CREDENTIALS: ${{ secrets.BUTLER_CREDENTIALS }}
+          ITCH_USER: jhairzp27
+          ITCH_GAME: street-fighter-ii-ecuador-edition
+          CHANNEL: html5
+          PACKAGE: street-fighter2
+          VERSION: ${{ github.run_number }}

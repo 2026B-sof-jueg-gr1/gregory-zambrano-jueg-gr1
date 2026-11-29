@@ -279,7 +279,7 @@ const STAGES = {
 const F_NOTES = {
   'C2': 65.41, 'C#2': 69.30, 'D2': 73.42, 'Eb2': 77.78, 'E2': 82.41, 'F2': 87.31, 'F#2': 92.50, 'G2': 98.00, 'Ab2': 103.83, 'A2': 110.00, 'Bb2': 116.54, 'B2': 123.47,
   'C3': 130.81, 'C#3': 138.59, 'D3': 146.83, 'Eb3': 155.56, 'E3': 164.81, 'F3': 174.61, 'F#3': 185.00, 'G3': 196.00, 'Ab3': 207.65, 'A3': 220.00, 'Bb3': 233.08, 'B3': 246.94,
-  'C4': 261.63, 'C#4': 277.18, 'D4': 293.66, 'Eb4': 311.13, 'E4': 329.63, 'F4': 349.23, 'F#4': 369.99, 'G4': 392.00, 'Ab4': 415.30, 'A4': 440.00, 'Bb4': 466.16, 'B4': 493.88,
+  'C4': 261.63, 'C#4': 277.18, 'D4': 293.66, 'Eb4': 311.13, 'E4': 329.63, 'F4': 349.23, 'F#4': 369.99, 'G4': 392.00, 'G#4': 415.30, 'Ab4': 415.30, 'A4': 440.00, 'Bb4': 466.16, 'B4': 493.88,
   'C5': 523.25, 'C#5': 554.37, 'D5': 587.33, 'Eb5': 622.25, 'E5': 659.25, 'F5': 698.46, 'F#5': 739.99, 'G5': 783.99, 'Ab5': 830.61, 'A5': 880.00, 'Bb5': 932.33, 'B5': 987.77,
   'C6': 1046.50
 };
@@ -457,10 +457,10 @@ const RetroAudio = {
     const lookahead = 0.16;
     while (this.nextStepTime < this.ctx.currentTime + lookahead) {
       if (this.currentTrack === 'select') {
-        this.despacharPasoSelect(this.currentStep, this.nextStepTime);
-        const stepDur = (60 / 130) / 4; // 130 BPM
+        this.despacharPasoEcuador(this.currentStep, this.nextStepTime);
+        const stepDur = (60 / 124) / 4; // 124 BPM - Pasillo/Alza 16-bits
         this.nextStepTime += stepDur;
-        this.currentStep = (this.currentStep + 1) % 32;
+        this.currentStep = (this.currentStep + 1) % 96;
       } else if (this.currentTrack === 'fight') {
         this.despacharPasoFight(this.currentStep, this.nextStepTime);
         const stepDur = (60 / 128) / 4; // 128 BPM
@@ -468,6 +468,53 @@ const RetroAudio = {
         this.currentStep = (this.currentStep + 1) % 128;
       }
     }
+  },
+
+  // Canción Ecuatoriana en 16-bits ("A Mi Lindo Ecuador" estilo chiptune arcade)
+  despacharPasoEcuador(step, time) {
+    // Bajo y guitarra andina (compás ternario/alza 6/8 adaptado a 12 pasos por compás)
+    const barStep = step % 12;
+    const barIdx = Math.floor(step / 12);
+    const rootProgression = ['A2', 'A2', 'E2', 'E2', 'A2', 'D2', 'E2', 'A2'];
+    const rootNote = rootProgression[barIdx] || 'A2';
+
+    if (barStep === 0 || barStep === 6) {
+      if (F_NOTES[rootNote]) this.playTone(time, F_NOTES[rootNote], 'triangle', 0.22, 0.28);
+    }
+    // Arpegio de requinto/guitarra de acompañamiento
+    const arpChords = {
+      'A2': ['A3', 'C4', 'E4'],
+      'E2': ['E3', 'G#4', 'B4'],
+      'D2': ['D3', 'F4', 'A4']
+    };
+    const chord = arpChords[rootNote] || arpChords['A2'];
+    if (barStep === 2 || barStep === 8) {
+      this.playTone(time, F_NOTES[chord[0]], 'square', 0.09, 0.06);
+    } else if (barStep === 4 || barStep === 10) {
+      this.playTone(time, F_NOTES[chord[1]], 'square', 0.09, 0.06);
+      this.playTone(time, F_NOTES[chord[2]], 'triangle', 0.09, 0.06);
+    }
+
+    // Melodía principal ecuatoriana en onda cuadrada 16-bits
+    const melody = {
+      0: 'E4', 3: 'A4', 6: 'B4', 9: 'C5',
+      12: 'B4', 15: 'A4', 18: 'G#4', 21: 'A4',
+      24: 'B4', 30: 'E4', 33: 'G#4',
+      36: 'B4', 42: 'A4', 45: 'E4',
+      48: 'A4', 51: 'C5', 54: 'E5', 57: 'E5',
+      60: 'D5', 63: 'C5', 66: 'B4', 69: 'A4',
+      72: 'G#4', 75: 'A4', 78: 'B4', 81: 'C5',
+      84: 'A4', 90: 'E4'
+    };
+    if (melody[step] && F_NOTES[melody[step]]) {
+      this.playTone(time, F_NOTES[melody[step]], 'square', 0.26, 0.16);
+      this.playTone(time, F_NOTES[melody[step]] * 0.5, 'triangle', 0.26, 0.10);
+    }
+
+    // Percusión suave estilo arcade
+    if (barStep === 0 || barStep === 6) this.playKick(time);
+    if (barStep === 4 || barStep === 10) this.playHiHat(time, false);
+    if (barStep === 9) this.playSnare(time);
   },
 
   despacharPasoSelect(step, time) {
@@ -656,6 +703,16 @@ class SelectScene extends Phaser.Scene {
 
   preload() {
     this.load.on('loaderror', () => { });
+    this.load.on('progress', value => {
+      if (typeof window !== 'undefined' && window.updateGameSplash) {
+        window.updateGameSplash(value, `Cargando luchadores y escenarios... ${Math.round(value * 100)}%`);
+      }
+    });
+    this.load.on('complete', () => {
+      if (typeof window !== 'undefined' && window.updateGameSplash) {
+        window.updateGameSplash(1, '¡Listo! Iniciando combate...');
+      }
+    });
 
     CHARACTERS.forEach(char => {
       this.load.image(char.portraitKey, char.portraitPath);
@@ -673,6 +730,10 @@ class SelectScene extends Phaser.Scene {
   }
 
   create() {
+    if (typeof window !== 'undefined' && window.hideGameSplash) {
+      setTimeout(() => window.hideGameSplash(), 250);
+    }
+
     // 1. Respaldo procedural si falta algún asset
     CHARACTERS.forEach(char => {
       ensureTextureExists(this, char.portraitKey, 180, 185, char.colorHex, char.name);
@@ -821,7 +882,7 @@ class SelectScene extends Phaser.Scene {
     const mh = 175;
 
     // 1. Fondo Oceánico con degradado profundo
-    mapBox.fillGradientStyle(0x02112e, 0x02112e, 0x0a224f, 0x0a224f, 1);
+    mapBox.fillGradientStyle(0x02112e, 0x02112e, 0x0a2558, 0x0a2558, 1);
     mapBox.fillRect(mx, my, mw, mh);
 
     // Marco exterior biselado arcade
@@ -831,185 +892,217 @@ class SelectScene extends Phaser.Scene {
     mapBox.strokeRect(mx + 3, my + 3, mw - 6, mh - 6);
 
     // 2. Cuadrícula de coordenadas geográficas
-    mapBox.lineStyle(1, 0x1d4ed8, 0.35);
+    mapBox.lineStyle(1, 0x1d4ed8, 0.3);
     for (let x = mx; x <= mx + mw; x += 32) mapBox.lineBetween(x, my, x, my + mh);
     for (let y = my; y <= my + mh; y += 26) mapBox.lineBetween(mx, y, mx + mw, y);
 
     // Línea Ecuatorial (Latitud 0°)
-    mapBox.lineStyle(1, 0xfbbf24, 0.6);
-    mapBox.lineBetween(mx, 88, mx + mw, 88);
-    this.add.text(mx + 6, 82, '0° ECUADOR', {
+    mapBox.lineStyle(1, 0xfbbf24, 0.55);
+    mapBox.lineBetween(mx, 86, mx + mw, 86);
+    this.add.text(mx + 8, 76, '0° 00\' ECUADOR', {
       fontFamily: 'monospace',
-      fontSize: '8px',
+      fontSize: '7px',
       fontWeight: 'bold',
       color: '#fde047'
     });
 
-    // 3. Región Insular: Archipiélago de Galápagos (Oeste)
-    // Fondo de plataforma marina de Galápagos
-    mapBox.fillStyle(0x0284c7, 0.25);
-    mapBox.fillEllipse(262, 114, 56, 44);
+    // 3. Recuadro Insular oficial: Archipiélago de Galápagos (esquina inferior izquierda)
+    mapBox.fillStyle(0x041a42, 0.9);
+    mapBox.fillRect(223, 108, 74, 72);
+    mapBox.lineStyle(1.5, 0x38bdf8, 0.85);
+    mapBox.strokeRect(223, 108, 74, 72);
 
-    // Isla Isabela (silueta curvada en forma de caballito de mar)
-    mapBox.fillStyle(0xd97706, 0.95);
+    // Isla Isabela (forma característica de caballito de mar)
+    mapBox.fillStyle(0xf59e0b, 1);
     mapBox.beginPath();
-    mapBox.moveTo(250, 94);
-    mapBox.lineTo(256, 92);
-    mapBox.lineTo(258, 104);
-    mapBox.lineTo(254, 118);
-    mapBox.lineTo(262, 130);
-    mapBox.lineTo(258, 136);
-    mapBox.lineTo(250, 126);
-    mapBox.lineTo(252, 108);
+    mapBox.moveTo(240, 120);
+    mapBox.lineTo(247, 118);
+    mapBox.lineTo(249, 130);
+    mapBox.lineTo(246, 144);
+    mapBox.lineTo(254, 154);
+    mapBox.lineTo(249, 160);
+    mapBox.lineTo(241, 150);
+    mapBox.lineTo(242, 132);
     mapBox.closePath();
     mapBox.fill();
 
-    // Isla Santa Cruz & Fernandina & San Cristóbal
-    mapBox.fillCircle(272, 112, 6); // Santa Cruz
-    mapBox.fillCircle(244, 108, 4); // Fernandina
-    mapBox.fillCircle(284, 118, 5); // San Cristóbal
-    mapBox.fillCircle(268, 96, 3);  // Santiago
+    // Islas Fernandina, Santa Cruz, San Cristóbal, Santiago
+    mapBox.fillCircle(234, 136, 4); // Fernandina
+    mapBox.fillCircle(266, 142, 6); // Santa Cruz
+    mapBox.fillCircle(281, 149, 5); // San Cristóbal
+    mapBox.fillCircle(259, 124, 3); // Santiago
+    mapBox.fillCircle(263, 162, 3); // Floreana
 
-    mapBox.lineStyle(1, 0xfef08a, 0.8);
-    mapBox.strokeCircle(272, 112, 6);
-    mapBox.strokeCircle(284, 118, 5);
-
-    this.add.text(264, 142, 'ISLAS GALÁPAGOS', {
+    this.add.text(260, 171, 'GALÁPAGOS', {
       fontFamily: 'system-ui, sans-serif',
       fontSize: '7px',
       fontWeight: 'bold',
       color: '#7dd3fc'
     }).setOrigin(0.5);
 
-    // 4. Silueta Continental de Ecuador (Costa, Sierra y Amazonía)
-    // Fondo base del territorio continental
-    mapBox.fillStyle(0x1e3a24, 0.98); // Amazonía (verde selva)
+    // 4. Silueta Geográfica Real de Ecuador Continental (forma icónica en cuña hacia el Oriente)
+    // Contorno completo del Ecuador
+    const ecuadorOutline = [
+      { x: 372, y: 60 },  // Mataje / Esmeraldas norte
+      { x: 416, y: 58 },  // Carchi (frontera Colombia)
+      { x: 458, y: 62 },  // Sucumbíos norte
+      { x: 536, y: 76 },  // Güeppí (punta noreste)
+      { x: 548, y: 104 }, // Yasuní / Nuevo Rocafuerte (punta este)
+      { x: 512, y: 128 }, // Pastaza este
+      { x: 478, y: 150 }, // Morona Santiago
+      { x: 448, y: 170 }, // Zamora norte
+      { x: 422, y: 192 }, // Zamora Chinchipe sur
+      { x: 388, y: 206 }, // Loja / Zumba (punta sur)
+      { x: 368, y: 194 }, // Macará
+      { x: 358, y: 180 }, // El Oro / Machala
+      { x: 370, y: 166 }, // Golfo de Guayaquil interior
+      { x: 356, y: 162 }, // Guayas sur
+      { x: 325, y: 158 }, // Península de Santa Elena
+      { x: 322, y: 148 }, // Salinas / Punta Santa Elena
+      { x: 332, y: 136 }, // Manglaralto
+      { x: 326, y: 120 }, // Manabí / Manta / Cabo Pasado
+      { x: 336, y: 104 }, // Pedernales
+      { x: 348, y: 86 },  // Cabo San Francisco
+      { x: 360, y: 72 }   // Esmeraldas
+    ];
+
+    // Base Amazonía (verde selva)
+    mapBox.fillStyle(0x15803d, 0.98);
     mapBox.beginPath();
-    mapBox.moveTo(375, 54);  // Límite norte Carchi/Esmeraldas
-    mapBox.lineTo(435, 58);  // Sucumbíos norte
-    mapBox.lineTo(495, 78);  // Frontera oriental
-    mapBox.lineTo(550, 105); // Oriente noreste
-    mapBox.lineTo(545, 175); // Morona Santiago
-    mapBox.lineTo(485, 206); // Zamora Chinchipe sur
-    mapBox.lineTo(425, 210); // Loja sur
-    mapBox.lineTo(370, 202); // El Oro frontera
-    mapBox.lineTo(352, 185); // Golfo interior
-    mapBox.lineTo(332, 168); // Santa Elena
-    mapBox.lineTo(326, 128); // Manabí Cabo Pasado
-    mapBox.lineTo(354, 88);  // Esmeraldas
-    mapBox.lineTo(365, 62);  // San Lorenzo
+    mapBox.moveTo(ecuadorOutline[0].x, ecuadorOutline[0].y);
+    for (let i = 1; i < ecuadorOutline.length; i++) {
+      mapBox.lineTo(ecuadorOutline[i].x, ecuadorOutline[i].y);
+    }
     mapBox.closePath();
     mapBox.fill();
 
-    // Región Costa (Franja litoral dorada/tierra cálida)
-    mapBox.fillStyle(0xb47b36, 0.98);
+    // Franja Costa (litoral dorado cálido)
+    mapBox.fillStyle(0xca8a04, 0.98);
     mapBox.beginPath();
-    mapBox.moveTo(375, 54);
-    mapBox.lineTo(396, 68);
-    mapBox.lineTo(385, 110);
-    mapBox.lineTo(370, 150);
-    mapBox.lineTo(370, 202);
-    mapBox.lineTo(352, 185);
-    mapBox.lineTo(332, 168);
-    mapBox.lineTo(326, 128);
-    mapBox.lineTo(354, 88);
-    mapBox.lineTo(365, 62);
+    mapBox.moveTo(372, 60);
+    mapBox.lineTo(395, 72);
+    mapBox.lineTo(384, 114);
+    mapBox.lineTo(374, 152);
+    mapBox.lineTo(370, 166);
+    mapBox.lineTo(356, 162);
+    mapBox.lineTo(325, 158);
+    mapBox.lineTo(322, 148);
+    mapBox.lineTo(332, 136);
+    mapBox.lineTo(326, 120);
+    mapBox.lineTo(336, 104);
+    mapBox.lineTo(348, 86);
+    mapBox.lineTo(360, 72);
     mapBox.closePath();
     mapBox.fill();
 
     // Isla Puná en el Golfo de Guayaquil
-    mapBox.fillEllipse(345, 174, 9, 7);
+    mapBox.fillStyle(0xca8a04, 1);
+    mapBox.fillEllipse(352, 171, 10, 6);
 
-    // Región Sierra (Cordillera de los Andes central en terracota montañosa)
-    mapBox.fillStyle(0x78350f, 0.95);
+    // Franja Sierra (Cordillera de los Andes central en terracota andina)
+    mapBox.fillStyle(0x9a3412, 0.96);
     mapBox.beginPath();
-    mapBox.moveTo(396, 68);
-    mapBox.lineTo(438, 66);
-    mapBox.lineTo(446, 125);
-    mapBox.lineTo(428, 178);
-    mapBox.lineTo(418, 208);
-    mapBox.lineTo(380, 202);
-    mapBox.lineTo(370, 150);
-    mapBox.lineTo(385, 110);
+    mapBox.moveTo(395, 72);
+    mapBox.lineTo(436, 68);
+    mapBox.lineTo(444, 120);
+    mapBox.lineTo(426, 168);
+    mapBox.lineTo(408, 198);
+    mapBox.lineTo(388, 206);
+    mapBox.lineTo(368, 194);
+    mapBox.lineTo(358, 180);
+    mapBox.lineTo(370, 166);
+    mapBox.lineTo(374, 152);
+    mapBox.lineTo(384, 114);
     mapBox.closePath();
     mapBox.fill();
 
-    // Contorno exterior iluminado de la costa pacífica
-    mapBox.lineStyle(2, 0x38bdf8, 1);
+    // Contorno nacional completo de Ecuador (dorado brillante para que se distinga al instante)
+    mapBox.lineStyle(2.5, 0xfbbf24, 1);
     mapBox.beginPath();
-    mapBox.moveTo(365, 62);
-    mapBox.lineTo(354, 88);
-    mapBox.lineTo(326, 128);
-    mapBox.lineTo(332, 168);
-    mapBox.lineTo(352, 185);
-    mapBox.lineTo(370, 202);
-    mapBox.stroke();
-
-    // Frontera continental oriental
-    mapBox.lineStyle(1.5, 0x64748b, 0.7);
-    mapBox.beginPath();
-    mapBox.moveTo(375, 54);
-    mapBox.lineTo(435, 58);
-    mapBox.lineTo(495, 78);
-    mapBox.lineTo(550, 105);
-    mapBox.lineTo(545, 175);
-    mapBox.lineTo(485, 206);
-    mapBox.lineTo(425, 210);
+    mapBox.moveTo(ecuadorOutline[0].x, ecuadorOutline[0].y);
+    for (let i = 1; i < ecuadorOutline.length; i++) {
+      mapBox.lineTo(ecuadorOutline[i].x, ecuadorOutline[i].y);
+    }
+    mapBox.closePath();
     mapBox.stroke();
 
     // Ríos Amazónicos principales (Napo y Pastaza)
-    mapBox.lineStyle(1.5, 0x0284c7, 0.85);
-    // Río Napo
+    mapBox.lineStyle(1.5, 0x38bdf8, 0.75);
     mapBox.beginPath();
-    mapBox.moveTo(438, 104);
-    mapBox.lineTo(478, 110);
-    mapBox.lineTo(545, 118);
-    mapBox.stroke();
-    // Río Pastaza
-    mapBox.beginPath();
-    mapBox.moveTo(432, 142);
-    mapBox.lineTo(482, 158);
-    mapBox.lineTo(535, 182);
+    mapBox.moveTo(436, 102);
+    mapBox.lineTo(484, 106);
+    mapBox.lineTo(542, 106);
     mapBox.stroke();
 
-    // 5. Volcanes Nevados de la Avenida de los Volcanes (Picos 3D con nieve)
+    mapBox.beginPath();
+    mapBox.moveTo(428, 138);
+    mapBox.lineTo(466, 146);
+    mapBox.lineTo(494, 140);
+    mapBox.stroke();
+
+    // 5. Volcanes Nevados de la Avenida de los Volcanes
     const volcanes = [
-      { name: 'Cayambe', x: 428, y: 86 },
-      { name: 'Pichincha', x: 408, y: 98 },
-      { name: 'Cotopaxi', x: 418, y: 120 },
-      { name: 'Tungurahua', x: 416, y: 138 },
-      { name: 'Chimborazo', x: 398, y: 152 }
+      { name: 'Cayambe', x: 426, y: 84 },
+      { name: 'Pichincha', x: 408, y: 95 },
+      { name: 'Cotopaxi', x: 416, y: 118 },
+      { name: 'Tungurahua', x: 414, y: 135 },
+      { name: 'Chimborazo', x: 396, y: 148 }
     ];
 
     volcanes.forEach(vol => {
-      // Sombra montañosa
-      mapBox.fillStyle(0x3e1a05, 1);
-      mapBox.fillTriangle(vol.x, vol.y - 8, vol.x - 7, vol.y + 4, vol.x + 7, vol.y + 4);
-      // Nieve en la cumbre
+      mapBox.fillStyle(0x451a03, 1);
+      mapBox.fillTriangle(vol.x, vol.y - 7, vol.x - 6, vol.y + 4, vol.x + 6, vol.y + 4);
       mapBox.fillStyle(0xffffff, 1);
-      mapBox.fillTriangle(vol.x, vol.y - 8, vol.x - 3, vol.y - 2, vol.x + 3, vol.y - 2);
+      mapBox.fillTriangle(vol.x, vol.y - 7, vol.x - 2.5, vol.y - 1, vol.x + 2.5, vol.y - 1);
     });
 
-    // 6. Etiquetas de las Regiones Geográficas
-    this.add.text(342, 102, 'COSTA', {
-      fontFamily: 'impact, sans-serif',
-      fontSize: '9px',
-      letterSpacing: 1,
-      color: '#fde047'
+    // 6. Etiquetas Geográficas claras (País, Regiones y Vecinos)
+    this.add.text(468, 52, 'COLOMBIA', {
+      fontFamily: 'system-ui, sans-serif',
+      fontSize: '7px',
+      fontWeight: 'bold',
+      color: 'rgba(148, 163, 184, 0.75)'
     }).setOrigin(0.5);
 
-    this.add.text(408, 114, 'SIERRA', {
-      fontFamily: 'impact, sans-serif',
-      fontSize: '9px',
-      letterSpacing: 1,
-      color: '#f97316'
+    this.add.text(516, 166, 'PERÚ', {
+      fontFamily: 'system-ui, sans-serif',
+      fontSize: '8px',
+      fontWeight: 'bold',
+      color: 'rgba(148, 163, 184, 0.75)'
     }).setOrigin(0.5);
 
-    this.add.text(495, 136, 'AMAZONÍA', {
+    this.add.text(308, 92, 'OCÉANO\nPACÍFICO', {
+      fontFamily: 'system-ui, sans-serif',
+      fontSize: '7px',
+      align: 'center',
+      color: 'rgba(125, 211, 252, 0.65)'
+    }).setOrigin(0.5);
+
+    this.add.text(350, 120, 'COSTA', {
       fontFamily: 'impact, sans-serif',
-      fontSize: '9px',
+      fontSize: '8px',
       letterSpacing: 1,
-      color: '#4ade80'
+      color: '#fef08a',
+      stroke: '#000000',
+      strokeThickness: 2
+    }).setOrigin(0.5);
+
+    this.add.text(404, 114, 'SIERRA', {
+      fontFamily: 'impact, sans-serif',
+      fontSize: '8px',
+      letterSpacing: 1,
+      color: '#fdba74',
+      stroke: '#000000',
+      strokeThickness: 2
+    }).setOrigin(0.5);
+
+    this.add.text(486, 118, 'AMAZONÍA', {
+      fontFamily: 'impact, sans-serif',
+      fontSize: '8px',
+      letterSpacing: 1,
+      color: '#86efac',
+      stroke: '#000000',
+      strokeThickness: 2
     }).setOrigin(0.5);
 
     // Título superior del mapa
