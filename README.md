@@ -3,7 +3,8 @@
 **Autor:** Gregory Jhair Zambrano Paucar  
 **Materia:** Juegos Interactivos - Grupo 1 (EPN)  
 **Tecnología:** Phaser 3 (JavaScript nativo, Arcade Physics, Web Audio API)  
-**Juega en línea (GitHub Pages):** [https://2026b-sof-jueg-gr1.github.io/gregory-zambrano-jueg-gr1/](https://2026b-sof-jueg-gr1.github.io/gregory-zambrano-jueg-gr1/)
+**Juega en línea (GitHub Pages):** [https://2026b-sof-jueg-gr1.github.io/gregory-zambrano-jueg-gr1/](https://2026b-sof-jueg-gr1.github.io/gregory-zambrano-jueg-gr1/)  
+**Game Design Document (GDD):** [GDD.md](GDD.md)
 
 ---
 
