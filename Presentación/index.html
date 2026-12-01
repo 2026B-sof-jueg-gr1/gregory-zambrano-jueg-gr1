@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Presentación — Street Fighter II: Ecuador Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #050816;
+      --bg-panel: #0b1229;
+      --bg-card: #111b3a;
+      --gold: #fbbf24;
+      --blue: #38bdf8;
+      --red: #ef4444;
+      --green: #4ade80;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: var(--text);
+      font-family: 'Rajdhani', system-ui, -apple-system, sans-serif;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.14), transparent 42%),
+        radial-gradient(circle at 85% 80%, rgba(239, 68, 68, 0.12), transparent 42%);
+    }
+
+    /* Líneas CRT sutiles */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(0deg, rgba(0,0,0,0.12) 0px, rgba(0,0,0,0.12) 1px, transparent 1px, transparent 3px);
+      z-index: 900;
+    }
+
+    .pixel { font-family: 'Press Start 2P', monospace; }
+
+    /* Barra superior tricolor de progreso */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: #0f172a;
+      z-index: 1000;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 12.5%;
+      background: linear-gradient(90deg, #fbbf24 0%, #fbbf24 50%, #2563eb 50%, #2563eb 75%, #dc2626 75%, #dc2626 100%);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.6);
+    }
+
+    /* Contenedor de diapositivas */
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 46px 64px 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      transform: translateX(40px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.38s ease, transform 0.38s ease;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .slide-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      color: var(--blue);
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 3.8vw, 3rem);
+      color: var(--gold);
+      text-shadow: 4px 4px 0 #991b1b, 0 0 24px rgba(251, 191, 36, 0.45);
+      line-height: 1.3;
+    }
+
+    h2 {
+      font-size: clamp(1.1rem, 2.3vw, 1.65rem);
+      color: var(--gold);
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-shadow: 2px 2px 0 #1e293b;
+    }
+
+    h2::after {
+      content: "";
+      flex: 1;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 26px;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: rgba(11, 18, 41, 0.92);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 24px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .card.gold { border-color: var(--gold); }
+    .card.blue { border-color: var(--blue); }
+    .card.red { border-color: var(--red); }
+
+    .card h3 {
+      font-size: 1.25rem;
+      color: var(--blue);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+
+    .card p, .card li {
+      font-size: 1.12rem;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+
+    .list-clean {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .list-clean li {
+      background: rgba(15, 23, 42, 0.8);
+      border-left: 3px solid var(--gold);
+      padding: 9px 14px;
+      border-radius: 4px;
+    }
+
+    /* Portada especial */
+    .hero-center {
+      text-align: center;
+      align-items: center;
+    }
+
+    .hero-box {
+      max-width: 960px;
+      padding: 44px 40px;
+      background: linear-gradient(145deg, rgba(17, 27, 58, 0.94), rgba(5, 8, 22, 0.96));
+      border: 3px solid var(--gold);
+      border-radius: 16px;
+      box-shadow: 0 0 45px rgba(251, 191, 36, 0.2);
+    }
+
+    .blink {
+      animation: blink 1.2s infinite;
+    }
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.25; }
+    }
+
+    /* Roster 8 personajes */
+    .roster-mini {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .fighter-tile {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .fighter-tile img {
+      width: 68px;
+      height: 68px;
+      border-radius: 6px;
+      border: 2px solid var(--gold);
+      object-fit: cover;
+      image-rendering: pixelated;
+      flex-shrink: 0;
+    }
+
+    .fighter-tile .fname { font-weight: 700; color: var(--gold); font-size: 1rem; }
+    .fighter-tile .fpower { font-size: 0.88rem; color: var(--blue); }
+    .fighter-tile .fora { font-size: 0.82rem; color: var(--muted); }
+
+    /* Código YAML */
+    pre.code-block {
+      background: #020617;
+      border: 2px solid #1e293b;
+      border-radius: 10px;
+      padding: 16px 18px;
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: #7dd3fc;
+      overflow: hidden;
+      white-space: pre-wrap;
+    }
+
+    /* Capturas opcionales + fallback */
+    .capture-slot {
+      position: relative;
+      background: #020617;
+      border: 2px dashed #475569;
+      border-radius: 10px;
+      min-height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      text-align: center;
+      padding: 14px;
+    }
+
+    .capture-slot img {
+      width: 100%;
+      height: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .capture-fallback {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .capture-fallback code {
+      color: var(--gold);
+      background: #0f172a;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* Demo frame */
+    .demo-frame {
+      width: 100%;
+      height: 410px;
+      border: 3px solid var(--gold);
+      border-radius: 10px;
+      background: #000;
+    }
+
+    .btn-arcade {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 22px;
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      color: #050816;
+      font-weight: 700;
+      border: 2px solid #fff;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #b45309;
+    }
+
+    /* Controles de navegación inferiores */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      right: 28px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 1000;
+      background: rgba(5, 8, 22, 0.85);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+    }
+
+    .ctrl-btn {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 5px 12px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .ctrl-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+    .slide-counter {
+      font-family: monospace;
+      font-size: 0.95rem;
+      color: var(--gold);
+      min-width: 56px;
+      text-align: center;
+    }
+
+    /* Notas del presentador (ocultables con tecla N) */
+    .speaker-notes {
+      position: fixed;
+      bottom: 16px;
+      left: 28px;
+      max-width: 640px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--blue);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      z-index: 1000;
+      display: none;
+    }
+    .speaker-notes.visible { display: block; }
+    .speaker-notes strong { color: var(--gold); }
+
+    @media (max-width: 960px) {
+      .slide { padding: 28px 24px 70px; }
+      .grid-2, .grid-3, .roster-mini { grid-template-columns: 1fr; }
+      .demo-frame { height: 260px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+
+  <main class="deck">
+    <!-- SLIDE 1: PORTADA -->
+    <section class="slide active hero-center" data-notes="Saluda y presenta el proyecto: Street Fighter II Ecuador Edition, mostrando cómo combina juego arcade 16-bits, historia ecuatoriana y automatización CI/CD.">
+      <div class="hero-box">
+        <div class="slide-tag pixel blink">★ TALLER: EL ALMA, EL ESCAPARATE Y LA FÁBRICA AUTOMÁTICA ★</div>
+        <h1 class="pixel">STREET FIGHTER II<br />ECUADOR EDITION</h1>
+        <p style="font-size: 1.55rem; color: var(--blue); font-weight: 700; letter-spacing: 3px; margin: 16px 0;">
+          ARCADE HISTÓRICO 16-BITS • "EL GRAN APAGÓN"
+        </p>
+        <p style="font-size: 1.2rem; color: #e2e8f0; max-width: 760px; margin: 0 auto 28px;">
+          <strong>Autor:</strong> Gregory Jhair Zambrano Paucar &nbsp;|&nbsp; <strong>EPN — Juegos Interactivos (GR1)</strong><br />
+          Phaser 3.80.1 • JavaScript Modular (SOLID/DRY/KISS) • Web Audio 8-bits • GitHub Pages &amp; Itch.io
+        </p>
+        <div style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;">
+          <span class="btn-arcade" onclick="nextSlide()">▶ INICIAR PRESENTACIÓN [→ / ESPACIO]</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: MISIÓN 1 - EL ALMA DEL JUEGO -->
+    <section class="slide" data-notes="Explica el Logline del Gran Apagón ('¿Quién es el culpable de que el país esté en tinieblas?') y la resonancia ludonarrativa: tutorial en su época, salto temporal y crítica social.">
+      <span class="slide-tag pixel">🌟 MISIÓN 1: EL ALMA DEL JUEGO</span>
+      <h2 class="pixel">NARRATIVA Y RESONANCIA LUDONARRATIVA</h2>
+      <div class="grid-2">
+        <div class="card gold">
+          <h3>El "Hook" (Logline)</h3>
+          <p style="font-size: 1.25rem; color: #fde047; font-style: italic; margin-bottom: 16px;">
+            "¿Quién es el culpable de que el Ecuador esté en tinieblas?"
+          </p>
+          <p>
+            El jugador elige a uno de <strong>8 personajes históricos</strong> en su propia época, aprende sus controles en un tutorial interactivo y libra su primer combate antes de que el <strong>Gran Apagón</strong> los arrastre al Ecuador actual.
+          </p>
+          <p style="margin-top: 10px;">
+            Al ver el país a oscuras, denuncian que <em>"solo se cambió de esclavismo"</em> y enfrentan a un <strong>Político Actual dinámico</strong> que muta según las decisiones del jugador.
+          </p>
+        </div>
+        <div class="card blue">
+          <h3>¿Por qué enseña sin ser un castigo?</h3>
+          <ul class="list-clean">
+            <li>🗺️ <strong>Geografía Activa:</strong> Al seleccionar luchador, el Mapa del Ecuador ilumina su provincia, región y volcanes cercanos.</li>
+            <li>⚡ <strong>Poderes con Identidad:</strong> Cada proyectil materializa un hito histórico (ej. <em>Corte Montonero</em>, <em>Ira del Sol Inti</em>, <em>Centella Cívica</em>).</li>
+            <li>⚖️ <strong>Decisiones con Consecuencias:</strong> Las posturas éticas en Campaña determinan si el Jefe Final es el <em>Tecnócrata</em>, el <em>Demagogo</em> o el <em>Oligarca</em>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: LOS 8 GUARDIANES + JEFE FINAL -->
+    <section class="slide" data-notes="Muestra los 8 personajes ecuatorianos con sus retratos reales 16-bits y menciona los 3 arquetipos del político jefe final en el Modo Campaña.">
+      <span class="slide-tag pixel">🥊 ROSTER HISTÓRICO Y CAMPAÑA</span>
+      <h2 class="pixel">8 GUARDIANES + POLÍTICO FINAL DINÁMICO</h2>
+      <div class="roster-mini" style="margin-bottom: 18px;">
+        <div class="fighter-tile">
+          <img src="../street-fighter2/assets/portraits/portrait_alfaro.png" alt="Eloy Alfaro" />
+          <div><div class="fname">Eloy Alfaro</div><div class="fpower">Corte Montonero</div><div class="fora">Manabí • Costa</div></div>
+        </div>
+        <div class="fighter-tile">
+          <img src="../street-fighter2/assets/portraits/portrait_saenz.png" alt="Manuela Sáenz" />
+          <div><div class="fname">Manuela Sáenz</div><div class="fpower">Fuego Insurgente</div><div class="fora">Quito • Sierra</div></div>
+        </div>
+        <div class="fighter-tile">
+          <img src="../street-fighter2/assets/portraits/portrait_ruminahui.png" alt="Rumiñahui" />
+          <div><div class="fname">Rumiñahui</div><div class="fpower">Furia del Cotopaxi</div><div class="fora">Píllaro • Sierra</div></div>
+        </div>
+        <div class="fighter-tile">
+          <img src="../street-fighter2/assets/portraits/portrait_espejo.png" alt="Eugenio Espejo" />
+          <div><div class="fname">Eugenio Espejo</div><div class="fpower">Rayo Ilustrado</div><div class="fora">Quito • Sierra</div></div>
+        </div>
+        <div class="fighter-tile">
+          <img src="../street-fighter2/assets/portraits/portrait_atahualpa.png" alt="Atahualpa" />
+          <div><div class="fname">Atahualpa</div><div class="fpower">Ira del Sol (Inti)</div><div class="fora">Imbabura • Sierra</div></div>
+        </div>
+        <div class="fighter-tile">
+          <img src="../street-fighter2/assets/portraits/portrait_amaguana.png" alt="Tránsito Amaguaña" />
+          <div><div class="fname">T. Amaguaña</div><div class="fpower">Fuerza Telúrica</div><div class="fora">Cayambe • Sierra</div></div>
+        </div>
+        <div class="fighter-tile">
+          <img src="../street-fighter2/assets/portraits/portrait_calderon.png" alt="Abdón Calderón" />
+          <div><div class="fname">Abdón Calderón</div><div class="fpower">Carga del Pichincha</div><div class="fora">Cuenca • Sierra</div></div>
+        </div>
+        <div class="fighter-tile">
+          <img src="../street-fighter2/assets/portraits/portrait_matilde.png" alt="Matilde Hidalgo" />
+          <div><div class="fname">Matilde Hidalgo</div><div class="fpower">Centella Cívica</div><div class="fora">Loja • Sierra</div></div>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="card blue" style="padding: 14px;">
+          <h3 style="font-size: 1rem;">💼 Ministro Privatizador</h3>
+          <p style="font-size: 0.95rem;">Ruta de transparencia y ciencia. Lanza contratos opacos.</p>
+        </div>
+        <div class="card red" style="padding: 14px;">
+          <h3 style="font-size: 1rem; color: var(--red);">📢 Caudillo Demagogo</h3>
+          <p style="font-size: 0.95rem;">Ruta contra la demagogia. Ondas de propaganda sonora.</p>
+        </div>
+        <div class="card gold" style="padding: 14px;">
+          <h3 style="font-size: 1rem; color: var(--gold);">🕶️ Oligarca de Sombras</h3>
+          <p style="font-size: 0.95rem;">Ruta de pacto/duda. Oscurece la arena durante el combate.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: MEJORAS TÉCNICAS Y CLEAN CODE -->
+    <section class="slide" data-notes="Destaca las mejoras clave: el nuevo mapa real del Ecuador en 16-bits, el Himno Nacional en 8-bits, el salto por encima estilo Mortal Kombat y la arquitectura SOLID/DRY/KISS.">
+      <span class="slide-tag pixel">🛠️ INGENIERÍA Y JUGABILIDAD</span>
+      <h2 class="pixel">MAPA 16-BITS, HIMNO 8-BITS Y CLEAN CODE</h2>
+      <div class="grid-2">
+        <div class="card gold" style="display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h3>Mapa Táctico del Ecuador</h3>
+            <p style="font-size: 1rem; margin-bottom: 12px;">
+              Silueta real en 16-bits con Costa, Sierra nevada, Amazonía, Golfo de Guayaquil y Galápagos, con pines sincronizados por provincia.
+            </p>
+          </div>
+          <img src="../street-fighter2/assets/ecuador_map.png" alt="Mapa táctico del Ecuador" style="width: 100%; border-radius: 8px; border: 2px solid var(--blue);" />
+        </div>
+        <div class="card blue">
+          <h3>Arquitectura SOLID / DRY / KISS</h3>
+          <ul class="list-clean">
+            <li>🧱 <strong>Modularización Nativa:</strong> De un archivo monolítico a 8 módulos limpios en <code>street-fighter2/js/</code> (<code>data.js</code>, <code>audio.js</code>, <code>ui-helpers.js</code> y 4 escenas).</li>
+            <li>🎵 <strong>Himno Nacional 8-Bits:</strong> <em>"Salve, Oh Patria"</em> sintetizado en vivo con Web Audio API en menús + <em>Guile's Theme</em> en pelea.</li>
+            <li>🦘 <strong>Salto Cross-Up (MK):</strong> Colisión condicional que permite saltar <strong>sobre el rival</strong> para cambiar de lado.</li>
+            <li>⏳ <strong>Splash + Skeletons:</strong> Carga visual inmediata con barra de progreso real.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: MISIÓN 2 - LEGAL Y MURO DE HONOR -->
+    <section class="slide" data-notes="Menciona la clasificación creativa ESRB/PEGI y el Muro de Honor dando crédito a tecnologías y licencias abiertas.">
+      <span class="slide-tag pixel">⚖️ MISIÓN 2: LAS REGLAS DEL MUNDO REAL</span>
+      <h2 class="pixel">CLASIFICACIÓN CREATIVA Y MURO DE HONOR</h2>
+      <div class="grid-2">
+        <div class="card gold">
+          <h3>Clasificación Creativa (ESRB / PEGI)</h3>
+          <div style="display: flex; gap: 18px; align-items: center; margin: 16px 0; background: #020617; padding: 16px; border-radius: 8px; border: 2px solid #fff;">
+            <div style="background: #fff; color: #000; padding: 10px 14px; font-weight: 900; text-align: center; border: 3px solid #000;">
+              <div style="font-size: 0.7rem;">ESRB / PEGI</div>
+              <div style="font-size: 2rem; line-height: 1.1;">E10+</div>
+              <div style="font-size: 0.7rem;">PEGI 7</div>
+            </div>
+            <p style="font-size: 1.05rem;">
+              <strong>"Apto para cualquier humano con pulso."</strong><br />
+              Contiene combate arcade 16-bits libre de sangre, chispas de plasma ilustrado y proyecciones metafóricas de justicia y libertad.
+            </p>
+          </div>
+          <p style="color: var(--muted); font-size: 1rem;">
+            Proyecto académico sin fines de lucro (EPN — Juegos Interactivos) como homenaje educativo a la historia ecuatoriana.
+          </p>
+        </div>
+        <div class="card blue">
+          <h3>Muro de Honor (Créditos y Licencias)</h3>
+          <ul class="list-clean">
+            <li>🎮 <strong>Phaser 3.80.1 (Photon Storm):</strong> Motor HTML5 — <em>Licencia MIT</em>.</li>
+            <li>🔊 <strong>Audio Chiptune (Web Audio API):</strong> Síntesis propia 8-bits — <em>CC BY 4.0</em>.</li>
+            <li>🎨 <strong>Spritesheets y Retratos:</strong> Arte 16-bits del proyecto — <em>CC BY-NC 4.0</em>.</li>
+            <li>🏛️ <strong>Escenarios Históricos:</strong> Plaza Grande e Ingapirca — <em>CC0 / Educativo</em>.</li>
+            <li>🔤 <strong>Tipografías Arcade:</strong> Google Fonts (Press Start 2P &amp; Rajdhani) — <em>OFL 1.1</em>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: MISIÓN 3 - ESCAPARATE DIGITAL (DEMO EN VIVO) -->
+    <section class="slide" data-notes="Aquí puedes interactuar brevemente con la Landing Page incrustada o hacer clic en los botones para mostrar el juego en vivo en tu grabación.">
+      <span class="slide-tag pixel">🎨 MISIÓN 3: EL ESCAPARATE DIGITAL</span>
+      <h2 class="pixel">LANDING PAGE ARCADE EN GITHUB PAGES</h2>
+      <div style="display: flex; gap: 14px; align-items: center; margin-bottom: 12px; flex-wrap: wrap;">
+        <a class="btn-arcade" href="../index.html" target="_blank">🌐 Abrir Landing Page</a>
+        <a class="btn-arcade" href="../street-fighter2/index.html" target="_blank" style="background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff;">▶ Abrir Juego Directo (800×600)</a>
+        <span style="color: var(--muted); font-size: 0.95rem;">Vista previa en vivo de <code>index.html</code> (desplázate dentro del marco):</span>
+      </div>
+      <iframe class="demo-frame" src="../index.html" title="Vista previa Landing Page"></iframe>
+    </section>
+
+    <!-- SLIDE 7: MISIÓN 4 Y LEGENDARIA - ITCH.IO + CI/CD -->
+    <section class="slide" data-notes="Muestra el archivo YAML unificado (.github/workflows/deploy.yml) que despliega automáticamente a GitHub Pages e Itch.io usando Butler. Si agregas capturas en Presentación/capturas/, saldrán aquí automáticamente.">
+      <span class="slide-tag pixel">🚀 MISIÓN 4 &amp; 🤖 MISIÓN LEGENDARIA (CI/CD)</span>
+      <h2 class="pixel">ITCH.IO + PIPELINE AUTOMÁTICO CON BUTLER</h2>
+      <div class="grid-2">
+        <div>
+          <h3 style="color: var(--gold); margin-bottom: 8px; font-size: 1.05rem;">📄 .github/workflows/deploy.yml (Unificado)</h3>
+          <pre class="code-block">name: Deploy Ecuador SF2 (Pages + Itch.io)
+on:
+  push:
+    branches: [ main ]
+jobs:
+  deploy-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: '.' }
+      - uses: actions/deploy-pages@v4
+
+  deploy-itchio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - if: ${{ secrets.BUTLER_CREDENTIALS != '' }}
+        uses: josephbmanley/butler-publish-itchio-action@master
+        env:
+          BUTLER_CREDENTIALS: ${{ secrets.BUTLER_CREDENTIALS }}
+          ITCH_USER: jhairzp27
+          ITCH_GAME: street-fighter-ii-ecuador-edition
+          CHANNEL: html5
+          PACKAGE: street-fighter2</pre>
+        </div>
+        <div style="display: grid; gap: 14px;">
+          <div class="capture-slot">
+            <img src="capturas/itchio.png" alt="Captura Itch.io" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <div class="capture-fallback" style="display:none;">
+              🚀 <strong>Hogar Indie: Itch.io</strong><br />
+              <code>jhairzp27.itch.io/street-fighter-ii-ecuador-edition</code><br /><br />
+              <em>(Opcional: guarda una captura en <code>Presentación/capturas/itchio.png</code>)</em>
+            </div>
+          </div>
+          <div class="capture-slot">
+            <img src="capturas/github-actions.png" alt="Captura GitHub Actions" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <div class="capture-fallback" style="display:none;">
+              🤖 <strong>GitHub Actions (CI/CD en verde)</strong><br />
+              Cada <code>git push</code> actualiza Pages e Itch.io en ~2 min.<br /><br />
+              <em>(Opcional: guarda una captura en <code>Presentación/capturas/github-actions.png</code>)</em>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: GRAN FINAL -->
+    <section class="slide hero-center" data-notes="Cierra mostrando los enlaces finales listos para compartir en el canal de Teams.">
+      <div class="hero-box">
+        <div class="slide-tag pixel">🏆 EL GRAN FINAL — LISTO PARA TEAMS</div>
+        <h1 class="pixel" style="font-size: clamp(1.4rem, 3vw, 2.3rem); margin-bottom: 24px;">¡INSERT COIN Y A DEFENDER LA HISTORIA!</h1>
+        <div class="grid-2" style="text-align: left; margin-bottom: 24px;">
+          <div class="card blue" style="padding: 16px;">
+            <h3 style="font-size: 1rem;">🌐 Escaparate (GitHub Pages)</h3>
+            <p style="font-size: 0.95rem; word-break: break-all;">
+              <a href="https://2026b-sof-jueg-gr1.github.io/gregory-zambrano-jueg-gr1/" target="_blank" style="color: var(--gold);">https://2026b-sof-jueg-gr1.github.io/gregory-zambrano-jueg-gr1/</a>
+            </p>
+          </div>
+          <div class="card gold" style="padding: 16px;">
+            <h3 style="font-size: 1rem; color: var(--gold);">🚀 Hogar Indie (Itch.io)</h3>
+            <p style="font-size: 0.95rem; word-break: break-all;">
+              <a href="https://jhairzp27.itch.io/street-fighter-ii-ecuador-edition" target="_blank" style="color: var(--blue);">https://jhairzp27.itch.io/street-fighter-ii-ecuador-edition</a>
+            </p>
+          </div>
+        </div>
+        <p style="font-size: 1.15rem; color: #cbd5e1;">
+          Repositorio y <code>GDD.md</code>: <strong>github.com/2026B-sof-jueg-gr1/gregory-zambrano-jueg-gr1</strong>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <div id="speaker-notes" class="speaker-notes"></div>
+
+  <div class="controls-bar">
+    <button class="ctrl-btn" onclick="prevSlide()" title="Anterior [←]">◀</button>
+    <span id="slide-counter" class="slide-counter">01 / 08</span>
+    <button class="ctrl-btn" onclick="nextSlide()" title="Siguiente [→ / Espacio]">▶</button>
+    <button class="ctrl-btn" onclick="toggleNotes()" title="Guion / Notas [N]">📝</button>
+    <button class="ctrl-btn" onclick="toggleFullscreen()" title="Pantalla Completa [F]">⛶</button>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('slide-counter');
+    const progress = document.getElementById('progress-fill');
+    const notesBox = document.getElementById('speaker-notes');
+    let current = 0;
+
+    function renderSlide() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+      progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+      const note = slides[current].getAttribute('data-notes') || '';
+      notesBox.innerHTML = `<strong>Guion:</strong> ${note}`;
+    }
+
+    function nextSlide() {
+      if (current < slides.length - 1) { current++; renderSlide(); }
+    }
+
+    function prevSlide() {
+      if (current > 0) { current--; renderSlide(); }
+    }
+
+    function toggleNotes() {
+      notesBox.classList.toggle('visible');
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key.toLowerCase() === 'n') {
+        toggleNotes();
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+      }
+    });
+
+    renderSlide();
+  </script>
+</body>
+</html>
